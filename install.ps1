@@ -1,4 +1,5 @@
-# OPS — Claude Code UZ · one-click installer for Windows
+# OPS - Claude Code UZ - one-click installer for Windows
+# Plain ASCII on purpose: Windows PowerShell 5 misreads UTF-8 scripts.
 # Installs Git + Python if missing, downloads the OPS project (private repo: GitHub sign-in once),
 # creates the desktop icon and opens OPS.  Re-running it just updates.
 $ErrorActionPreference = 'Stop'
@@ -7,7 +8,7 @@ $Dir  = if ($env:OPS_DIR) { $env:OPS_DIR } else { Join-Path $HOME 'Documents\OPS
 
 function Say($t, $c = 'Cyan') { Write-Host $t -ForegroundColor $c }
 function RefreshPath { $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') }
-function Fail($t) { Say "`n[!] $t" 'Red'; Read-Host 'Press Enter to close / Нажмите Enter'; exit 1 }
+function Fail($t) { Say "`n[!] $t" 'Red'; Read-Host 'Press Enter to close'; exit 1 }
 
 function Find-Git {
   $g = Get-Command git -ErrorAction SilentlyContinue
@@ -27,12 +28,12 @@ function Install($id, $name) {
   if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
     Fail "$name is missing and winget is not available. Install $name manually, then run this again."
   }
-  Say "Installing $name ... / Устанавливаю $name ..."
+  Say "Installing $name ..."
   winget install -e --id $id --accept-source-agreements --accept-package-agreements --silent | Out-Host
   RefreshPath
 }
 
-Say "`n=== OPS — Claude Code UZ ===`n"
+Say "`n=== OPS - Claude Code UZ ===`n"
 $git = Find-Git;    if (-not $git) { Install 'Git.Git' 'Git';       $git = Find-Git }
 $python = Find-Python; if (-not $python) { Install 'Python.Python.3.13' 'Python'; $python = Find-Python }
 if (-not $git)    { Fail 'Git could not be installed.' }
@@ -43,10 +44,10 @@ if (Test-Path (Join-Path $Dir '.git')) {
   Say "Updating OPS in $Dir ..."
   & $git -C $Dir pull --ff-only | Out-Host
 } else {
-  Say "Downloading OPS to $Dir ...`n(GitHub may open a sign-in window — sign in with the account Adam invited)"
+  Say "Downloading OPS to $Dir ...`n(GitHub may open a sign-in window - sign in with the account Adam invited)"
   & $git clone $Repo $Dir | Out-Host
   if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $Dir 'ops\server.py'))) {
-    Fail "Could not download the project. Make sure you accepted the GitHub invitation (github.com/notifications) and signed in, then run this again.`nНе удалось скачать проект. Примите приглашение на GitHub и войдите, затем запустите снова."
+    Fail "Could not download the project. Make sure you accepted the GitHub invitation (github.com/notifications) and signed in, then run this again."
   }
 }
 & (Join-Path $Dir 'install\setup.ps1')
