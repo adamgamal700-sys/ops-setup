@@ -47,7 +47,12 @@ if (Test-Path (Join-Path $Dir '.git')) {
   Say "Downloading OPS to $Dir ...`n(GitHub may open a sign-in window - sign in with the account Adam invited)"
   & $git clone $Repo $Dir | Out-Host
   if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $Dir 'ops\server.py'))) {
-    Fail "Could not download the project. Make sure you accepted the GitHub invitation (github.com/notifications) and signed in, then run this again."
+    $acct = (& $git credential-manager github list 2>$null) -join ', '
+    Fail ("No access to the OPS project yet (GitHub says 'Repository not found').`n" +
+          "  1) Send Adam your GitHub username so he can invite you.`n" +
+          "  2) Accept the invitation: open https://github.com/notifications (or the email from GitHub).`n" +
+          "  3) Run OPS-Setup.bat again.`n" +
+          $(if ($acct) { "  Signed in on this PC as: $acct  (it must be the account Adam invited)" } else { "" }))
   }
 }
 & (Join-Path $Dir 'install\setup.ps1')
